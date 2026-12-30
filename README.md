@@ -50,3 +50,15 @@ O painel calcula a taxa de cumprimento do SLA sobre os chamados resolvidos. O te
 - `instance/` armazena a base e a chave da sessão localmente. Nunca publique essa pasta. Para fazer backup, pare o servidor e guarde uma cópia privada da pasta.
 
 **Escopo de portfólio.** A aplicação roda no próprio computador. Não exponha o servidor de desenvolvimento à internet. Para operação real ainda seriam necessários implantação adequada, política de privacidade, revisão de acesso, verificação dos arquivos enviados, recuperação de contas e rotinas de backup.
+
+## Testes
+
+Com o ambiente virtual ativo, rode os comandos na raiz do projeto.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+ruff check .
+```
+
+A suíte usa bases temporárias isoladas. Ela cobre o ciclo de atendimento, conflitos de edição, permissões de usuários, anexos, filtros, cálculo de SLA, troca de senha e encerramento de sessão.
