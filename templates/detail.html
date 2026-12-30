@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block title %}#{{ t.id }} · {{t.title}}{% endblock %}
+{% block main %}
+<a href="/fila">← Chamados</a>
+<header><div><small class="eyebrow">#{{'%04d'|format(t.id)}} · {{ t.category }}</small><h1>{{ t.title }}</h1></div>
+<span class="badge s{{states.index(t.status)}}">{{ t.status }}</span></header>
+<div class="split">
+<div>
+<section class="box"><h2>Solicitação de {{ t.requester }}</h2><p class="wrap">{{t.body}}</p><small>{{stamp(t.opened)}}</small></section>
+<section class="box"><h2>Histórico</h2>
+{% for e in events %}<article class="event {{ 'internal' if e.private }}"><strong>{{e.name}}</strong> · {{stamp(e.created)}} {{' · Nota interna' if e.private}}
+<p class="wrap">{{e.message}}</p>{% if e.filename %}<a href="/anexos/{{e.id}}">↓ {{e.filename}}</a>{% endif %}</article>{% endfor %}
+<form method="post" enctype="multipart/form-data">{{token()}}
+<label>Mensagem<textarea name="message" maxlength="5000" required></textarea></label>
+<label>Anexo opcional · PNG, JPG ou TXT até 1 MB<input type="file" name="file" accept=".png,.jpg,.jpeg,.txt"></label>
+{% if g.staff %}<label class="check"><input name="private" type="checkbox"> Nota interna da equipe</label>{% endif %}
+<button name="action" value="reply">Registrar mensagem</button></form></section></div>
+<div><section class="box"><h2>Atendimento</h2>
+<strong class="{{'late' if t.late}}">{{t.clock}}</strong>
+<p>Prazo · {{stamp(t.due)}}<br>Prioridade · {{t.priority}}<br>Responsável · {{t.technician or 'Pendente'}}
+{% if t.code %}<br>{{t.code}} · {{t.model}}{% endif %}{% if t.closed %}<br>Resolução · {{stamp(t.closed)}}<br>Tempo total · {{hours(t.closed-t.opened)}}{% endif %}</p>
+{% if g.staff and not t.closed %}
+<form method="post">{{token()}}<input type="hidden" name="version" value="{{t.version}}">
+<label>Responsável<select name="agent"><option value="">Sem responsável</option>{% for a in agents %}<option value="{{a.id}}" {{'selected' if a.id==t.agent}}>{{a.name}}</option>{% endfor %}</select></label>
+<label>Estado<select name="status" id="state">{% for v in states %}<option {{'selected' if v==t.status}}>{{v}}</option>{% endfor %}</select></label>
+<label>Prioridade<select name="priority">{% for v in sla %}<option {{'selected' if v==t.priority}}>{{v}}</option>{% endfor %}</select></label>
+<label>Resumo público · obrigatório ao resolver<textarea name="note" maxlength="3000"></textarea></label>
+<button name="action" value="manage">Salvar atendimento</button></form>
+{% elif t.closed %}
+{% if t.rating %}<p>★ {{ t.rating }}/5</p>{% elif g.user.id==t.owner %}
+<form method="post">{{token()}}<label>Satisfação<select name="score">{% for score in [5,4,3,2,1] %}<option>{{score}}</option>{% endfor %}</select></label>
+<button name="action" value="rate">Avaliar</button></form>{% endif %}
+<details><summary>Reabrir chamado</summary><form method="post">{{token()}}<input type="hidden" name="version" value="{{t.version}}">
+<label>Motivo<textarea name="reason" maxlength="500" required></textarea></label>
+<button name="action" value="reopen">Reabrir</button></form></details>
+{% endif %}</section></div></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}{% block main %}<header><h1>Equipe e usuários</h1></header>
+<div class="split"><div class="box">{% for p in people %}<article class="event"><strong>{{p.name}}</strong> · {{p.role}}<small>{{p.login}}</small></article>{% endfor %}</div>
+<form method="post" class="box">{{token()}}<h2>Criar usuário</h2>
+<label>Nome<input name="name" required maxlength="60"></label><label>Usuário<input name="login" required maxlength="50"></label>
+<label>Senha inicial<input type="password" autocomplete="new-password" name="password" minlength="10" maxlength="128" required></label>
+<label>Perfil<select name="role">{% for role in roles|reverse %}<option>{{role}}</option>{% endfor %}</select></label>
+<button>Cadastrar</button></form></div>{% endblock %}

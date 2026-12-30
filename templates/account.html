@@ -1,0 +1,5 @@
+{% extends 'layout.html' %}{% block main %}<header><h1>Minha conta</h1></header>
+<form class="box" method="post">{{token()}}<h2>{{g.user.name}} · {{g.user.role}}</h2>
+<label>Senha atual<input type="password" name="old" autocomplete="current-password" required maxlength="128"></label>
+<label>Nova senha<input type="password" name="password" minlength="10" maxlength="128" autocomplete="new-password" required></label>
+<button>Alterar senha</button></form>{% endblock %}

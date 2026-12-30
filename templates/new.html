@@ -1,0 +1,16 @@
+{% extends 'layout.html' %}{% block main %}
+<header><h1>Novo chamado</h1><a href="/fila">Cancelar</a></header>
+<div class="split"><form class="box" method="post" enctype="multipart/form-data">{{token()}}
+<label>Assunto<input name="title" required maxlength="120" placeholder="Ex. Impressora da recepção offline"></label>
+<label>Descrição<textarea name="body" rows="5" required maxlength="5000" placeholder="O que aconteceu? Quando começou e quem foi afetado?"></textarea></label>
+<label>Categoria<select name="category">{% for c in cats %}<option>{{c}}</option>{% endfor %}</select></label>
+<label>Prioridade<select name="priority">{% for v,n in sla.items() %}<option value="{{v}}" {{'selected' if v=='Normal'}}>{{v}} · {{n}}h</option>{% endfor %}</select></label>
+<label>Patrimônio opcional<input name="asset" list="codes" maxlength="30" placeholder="Ex. NB-014"></label>
+<datalist id="codes">{% for a in assets %}<option value="{{a.code}}">{% endfor %}</datalist>
+<label>Anexo opcional · PNG, JPG ou TXT até 1 MB<input type="file" name="file" accept=".png,.jpg,.jpeg,.txt"></label>
+<button>Abrir chamado</button></form>
+<section class="box"><h2>Prioridades e prazos</h2>
+<p>Crítica · operação parada<br>Alta · equipe bloqueada<br>Normal · falha individual<br>Baixa · dúvida ou melhoria</p>
+<p>O prazo conta horas corridas desde a abertura, inclusive durante a espera.</p>
+<p>Não inclua senhas nem dados pessoais nos relatos e anexos.</p><a href="/base">Consultar a base →</a></section></div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'layout.html' %}{% block main %}<header><h1>Equipamentos</h1></header>
+<div class="split"><section class="box"><h2>Inventário</h2>
+{% for x in assets %}<article class="event"><strong>{{x.code}} · {{x.model}}</strong><p>{{x.location}}</p>
+<a href="/fila?{{ {'code':x.code}|urlencode }}">{{x.qty}} chamado(s) →</a></article>{% else %}<p>Cadastre o primeiro patrimônio.</p>{% endfor %}</section>
+<form class="box" method="post">{{token()}}<h2>Novo equipamento</h2>
+<label>Patrimônio<input name="code" maxlength="30" required></label>
+<label>Modelo<input name="model" maxlength="100" required></label>
+<label>Local<input name="location" maxlength="100" required></label><button>Cadastrar</button></form></div>{% endblock %}

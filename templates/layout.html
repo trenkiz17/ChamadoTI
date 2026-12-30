@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Central de suporte{% endblock %} · ChamadoTI</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/ui.js"></script>
+</head>
+{% macro token() %}<input type="hidden" name="csrf" value="{{ session.token }}">{% endmacro %}
+{% macro brand() %}<a class="brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#5a57ed"/><path d="M9 21v-2a11 11 0 0 1 22 0v6q0 7-10 7M9 19h5v8H9zm17 0h5v8h-5z" fill="none" stroke="white" stroke-width="2.7" stroke-linejoin="round"/></svg>Chamado<span>TI</span></a>{% endmacro %}
+<body class="{{ 'app' if g.user else 'auth' }}">
+{% if g.user %}
+<aside>{{ brand() }}
+<nav>
+{% for path,label,icon in [('/','Visão geral','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'),('/fila','Chamados','M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 6v3m0 3v1m0 3v2'),('/quadro','Kanban','M3 4h18v16H3z M8 8v6m4-6v9m4-9v3'),('/relatorios','Relatórios','M4 4v16h17 M9 15v-4m5 4V5m5 10V8'),('/equipamentos','Equipamentos','M3 4h18v12H3z M12 16v4m-4 0h8'),('/base','Base de conhecimento','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'),('/equipe','Equipe','M8 12a4 4 0 1 1 0-8 4 4 0 0 1 0 8M2 20q0-6 6-6t6 6m1-15q6 3 0 6m2 3q5 1 5 6')] %}
+{% if (path!='/equipamentos' or g.staff) and (path!='/equipe' or g.admin) %}
+<a href="{{ path }}" {% if request.path==path %}aria-current="page"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>
+{% endif %}{% endfor %}
+</nav>
+<div class="user"><a href="/conta"><b>{{g.user.name[:1]|upper}}</b><div>{{ g.user.name }}<small>{{ g.user.role }}</small></div></a>
+<form method="post" action="/sair">{{ token() }}<button class="link">Sair</button></form></div>
+</aside>
+{% endif %}
+<main>
+{% for text in get_flashed_messages() %}<p role="status" class="flash">{{ text }}</p>{% endfor %}
+{% block main %}{% endblock %}
+</main></body></html>

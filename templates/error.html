@@ -1,0 +1,3 @@
+{% extends 'layout.html' %}{% block main %}<section class="box"><h1>{{ error.code }}</h1>
+<p>{{ error.description if error.description.startswith(('Escolha','Esse','Patrimônio','Envie','O chamado','Sessão','Selecione','Senha')) else {400:'Verifique os campos e tente novamente.',403:'Seu perfil não permite essa ação.',404:'Registro indisponível.',409:'Recarregue a página para continuar.',413:'O anexo excede o limite de 1 MB.'}.get(error.code) }}</p>
+<a href="/">Ir ao início</a></section>{% endblock %}

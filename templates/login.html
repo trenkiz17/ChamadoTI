@@ -1,0 +1,11 @@
+{% extends 'layout.html' %}{% block main %}
+<section class="box login">{{ brand() }}
+<h1>{{ 'Configure sua central' if first else 'Boas-vindas' }}</h1>
+<p>{{ 'Crie o primeiro administrador deste computador.' if first else 'Entre para acompanhar seus atendimentos.' }}</p>
+<form method="post">{{ token() }}
+{% if first %}<label>Nome<input name="name" maxlength="60" required></label>{% endif %}
+<label>Usuário<input name="login" autocomplete="username" maxlength="50" required></label>
+<label>Senha {{ '(mínimo de 10 caracteres)' if first }}<input type="password" name="password" autocomplete="{{ 'new-password' if first else 'current-password' }}" required minlength="10" maxlength="128"></label>
+{% if first %}<label class="check"><input type="checkbox" name="demo" checked> Incluir exemplos fictícios</label>{% endif %}
+<button>{{ 'Criar central' if first else 'Entrar' }} →</button>
+</form></section>{% endblock %}

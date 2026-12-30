@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+{% set path=request.path %}{% set args=request.args %}
+{% set name={'/':'Visão geral','/fila':'Chamados','/quadro':'Kanban','/relatorios':'Relatórios'}[path] %}
+{% block title %}{{ name }}{% endblock %}
+{% macro card(t) %}
+<a class="ticket" href="/chamados/{{ t.id }}">
+<div><small>#{{ '%04d'|format(t.id) }} · {{ t.category }}</small><strong>{{ t.title }}</strong><small>{{ t.technician or 'Sem responsável' }} {{ ' · '+t.code if t.code }}</small></div>
+<span class="p{{ sla[t.priority] }}">{{ t.priority }}</span>
+<span class="s{{ states.index(t.status) }} badge">{{ t.status }}</span>
+<small class="{{ 'late' if t.late }}">{{ t.clock }}</small>
+</a>
+{% endmacro %}
+{% block main %}
+<header><div><small class="eyebrow">CENTRAL DE SUPORTE</small><h1>{{name}}</h1></div><a class="btn" href="/novo">＋ Novo chamado</a></header>
+{% if path!='/' %}
+<form class="filters">
+<input type="search" aria-label="Pesquisar" name="q" placeholder="Buscar por assunto, pessoa ou ID" value="{{args.get('q','')}}">
+{% for key,label,options in [('status','Todos os estados',states),('priority','Prioridades',sla),('category','Categorias',cats),('sort','Mais recentes',['due'])] %}
+<select name="{{ key }}" aria-label="{{label}}"><option value="">{{label}}</option>{% for v in options %}<option value="{{v}}" {{'selected' if args.get(key)==v}}>{{'Menor prazo' if v=='due' else v}}</option>{% endfor %}</select>
+{% endfor %}
+{% if args.code %}<input name="code" aria-label="Patrimônio" value="{{ args.code }}">{% endif %}
+{% if g.staff %}<label class="check"><input type="checkbox" name="mine" {{'checked' if args.mine}}> Meus atendimentos</label>{% endif %}
+<label class="check"><input type="checkbox" name="late" {{'checked' if args.late}}> Em atraso</label>
+<button>Filtrar</button><a href="{{path}}">Limpar</a><a href="/exportar?{{args|urlencode}}">↓ CSV</a></form>
+{% endif %}
+{% if path in ['/','/relatorios'] %}
+<div class="stats">
+{% for label,value,caption in [('Em andamento',rows|length-done|length,'Chamados ativos'),('Em atraso',late,'Prazo excedido'),('Resolvidos',done|length,'Atendimentos concluídos'),('Dentro do SLA', (within|string+'%') if within!=none else '—','Entre os resolvidos')] %}
+<section class="box"><span>{{label}}</span><b>{{value}}</b><small>{{caption}}</small></section>
+{% endfor %}</div>
+<div class="split charts">
+<section class="box"><h2>Volume por categoria</h2>
+{% for cat in cats %}{% set n=rows|selectattr('category','equalto',cat)|list|length %}
+<div class="meter">{{cat}}<progress max="{{rows|length or 1}}" value="{{n}}" aria-label="{{cat}}"></progress><b>{{n}}</b></div>
+{% endfor %}</section>
+<section class="box"><h2>Desempenho</h2>
+<div class="metric"><small>Tempo médio de resolução</small><b>{{duration}}</b></div>
+<div class="metric"><small>Avaliação média</small><b>★ {{average}} / 5</b></div>
+{% if path=='/' %}<a href="/relatorios">Abrir relatório →</a>{% else %}<button class="link" id="print">Imprimir ou salvar PDF</button>{% endif %}
+</section></div>
+{% endif %}
+{% if path=='/quadro' %}
+<div class="board">{% for state in states %}<section><h2>{{state}}</h2>
+{% for t in rows if t.status==state %}{{card(t)}}{% else %}<small>Sem chamados</small>{% endfor %}</section>{% endfor %}</div>
+{% else %}
+<section class="box list"><div class="row"><h2>{{ 'Chamados recentes' if path=='/' else 'Resultados · '+rows|length|string }}</h2>{% if path=='/' %}<a href="/fila">Ver todos →</a>{% endif %}</div>
+{% for t in (rows[:5] if path=='/' else rows) %}{{card(t)}}{% else %}<p>Nenhum chamado aqui. Abra uma solicitação ou revise os filtros.</p>{% endfor %}</section>
+{% endif %}
+{% endblock %}
